@@ -7,8 +7,9 @@ function MarketingAnalytics() {
   const [loading, setLoading] = useState(false)
   const [analytics, setAnalytics] = useState(null)
   const [charts, setCharts] = useState(null)
+  const [contentTypes, setContentTypes] = useState(null)
+  const [selectedContentType, setSelectedContentType] = useState('reel')
   const [error, setError] = useState(null)
-  const [topK, setTopK] = useState(5)
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0]
@@ -17,6 +18,7 @@ function MarketingAnalytics() {
       setError(null)
       setAnalytics(null)
       setCharts(null)
+      setContentTypes(null)
     }
   }
 
@@ -32,13 +34,13 @@ function MarketingAnalytics() {
     setError(null)
     setAnalytics(null)
     setCharts(null)
+    setContentTypes(null)
 
     const formData = new FormData()
     formData.append('csvFile', file)
-    formData.append('topK', topK.toString())
 
     try {
-      const response = await fetch(`http://localhost:3001/api/upload-csv?topK=${topK}`, {
+      const response = await fetch('http://localhost:3001/api/upload-csv', {
         method: 'POST',
         body: formData
       })
@@ -51,6 +53,7 @@ function MarketingAnalytics() {
 
       setAnalytics(data.analytics)
       setCharts(data.charts)
+      setContentTypes(data.contentTypes)
     } catch (err) {
       setError(err.message || 'An error occurred while processing the file')
     } finally {
@@ -76,23 +79,6 @@ function MarketingAnalytics() {
             <label htmlFor="csvFile" className="file-label">
               {file ? file.name : 'Choose CSV File'}
             </label>
-          </div>
-
-          <div className="top-k-selector">
-            <label htmlFor="topK" className="top-k-label">
-              Show Top <span className="top-k-number">{topK}</span> Channels:
-            </label>
-            <input
-              type="range"
-              id="topK"
-              min="1"
-              max="20"
-              value={topK}
-              onChange={(e) => setTopK(parseInt(e.target.value, 10))}
-              className="top-k-slider"
-              disabled={loading}
-            />
-            <div className="top-k-value-display">{topK}</div>
           </div>
 
           <button 
@@ -239,6 +225,60 @@ function MarketingAnalytics() {
                         />
                       </BarChart>
                     </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Content Type Selector and Top 5 */}
+            {contentTypes && (
+              <div className="summary-section">
+                <h3>🏆 Top 5 Content by Type</h3>
+                
+                <div className="content-type-selector">
+                  <label htmlFor="contentType" className="content-type-label">
+                    Select Content Type:
+                  </label>
+                  <select
+                    id="contentType"
+                    value={selectedContentType}
+                    onChange={(e) => setSelectedContentType(e.target.value)}
+                    className="content-type-select"
+                  >
+                    <option value="reel">Reel</option>
+                    <option value="carousel">Carousel</option>
+                    <option value="video">Video</option>
+                  </select>
+                </div>
+
+                {contentTypes[selectedContentType] && contentTypes[selectedContentType].length > 0 ? (
+                  <div className="top-content-list">
+                    {contentTypes[selectedContentType].map((item, index) => (
+                      <div key={index} className="content-item">
+                        <div className="content-rank">#{item.rank || index + 1}</div>
+                        <div className="content-details">
+                          <div className="content-header">
+                            <span className="content-performance-score">
+                              Performance Score: {item.performanceScore || 'N/A'}
+                            </span>
+                          </div>
+                          <div className="content-data">
+                            {Object.entries(item)
+                              .filter(([key]) => key !== 'rank' && key !== 'performanceScore')
+                              .map(([key, value]) => (
+                                <div key={key} className="content-field">
+                                  <span className="content-field-label">{key}:</span>
+                                  <span className="content-field-value">{String(value)}</span>
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="no-content-message">
+                    <p>No {selectedContentType} content found in the data.</p>
                   </div>
                 )}
               </div>

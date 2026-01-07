@@ -56,20 +56,20 @@ app.post('/api/upload-csv', upload.single('csvFile'), async (req, res) => {
       return res.status(400).json({ error: 'CSV file is empty or has no valid data' });
     }
 
-    // Get topK parameter from query or body, default to 5
-    const topK = parseInt(req.query.topK || req.body.topK || '5', 10);
-    const validTopK = isNaN(topK) || topK < 1 ? 5 : Math.min(topK, 100); // Limit to max 100
-
     // Generate analytics
-    const analytics = generateAnalytics(records, validTopK);
+    const analytics = generateAnalytics(records);
     
     // Generate chart data for visualizations
     const chartData = generateChartData(records);
+
+    // Generate content type data (top 5 for each type)
+    const contentTypes = generateContentTypeData(records);
 
     res.json({
       success: true,
       analytics: analytics,
       charts: chartData,
+      contentTypes: contentTypes,
       totalRecords: records.length
     });
 
@@ -152,7 +152,7 @@ function generateBasicStats(records) {
 }
 
 // Generate analytics that answer "Did it work?" and "What drove results?"
-function generateAnalytics(records, topK = 5) {
+function generateAnalytics(records) {
   const basicStats = generateBasicStats(records);
   const columns = Object.keys(records[0] || {});
   
@@ -180,7 +180,7 @@ function generateAnalytics(records, topK = 5) {
   const didItWork = analyzePerformance(records, basicStats, metricColumns);
   
   // Answer: "What drove results?"
-  const whatDroveResults = analyzeDrivers(records, basicStats, channelColumns, metricColumns, topK);
+  const whatDroveResults = analyzeDrivers(records, basicStats, channelColumns, metricColumns);
 
   return {
     didItWork: didItWork,
@@ -253,7 +253,7 @@ function analyzePerformance(records, basicStats, metricColumns) {
 }
 
 // Analyze what drove results
-function analyzeDrivers(records, basicStats, channelColumns, metricColumns, topK = 5) {
+function analyzeDrivers(records, basicStats, channelColumns, metricColumns) {
   const drivers = {
     topChannels: [],
     topMetrics: [],
@@ -294,7 +294,7 @@ function analyzeDrivers(records, basicStats, channelColumns, metricColumns, topK
       };
     }).sort((a, b) => b.totalValue - a.totalValue);
 
-    drivers.topChannels = channelPerformance.slice(0, topK);
+    drivers.topChannels = channelPerformance.slice(0, 5);
     
     if (channelPerformance.length > 0) {
       const topChannel = channelPerformance[0];
@@ -317,7 +317,7 @@ function analyzeDrivers(records, basicStats, channelColumns, metricColumns, topK
   drivers.topMetrics = Object.entries(metricTotals)
     .map(([metric, total]) => ({ metric, total: parseFloat(total.toFixed(2)) }))
     .sort((a, b) => b.total - a.total)
-    .slice(0, topK);
+    .slice(0, 5);
 
   return drivers;
 }
@@ -485,6 +485,169 @@ function generateMetricComparisonChart(records, numericColumns) {
     xAxis: 'name',
     yAxis: 'value'
   };
+}
+
+// Generate content type data (top 5 for reel, carousel, video)
+function generateContentTypeData(records) {
+  const columns = Object.keys(records[0] || {});
+  
+  // Find content type column (could be 'type', 'content_type', 'format', 'media_type', etc.)
+  const contentTypeColumn = columns.find(col => {
+    const lower = col.toLowerCase();
+    return lower.includes('type') && 
+           (lower.includes('content') || lower.includes('media') || lower.includes('format') || lower === 'type');
+  });
+  
+  // Find performance metric columns
+  const numericColumns = columns.filter(col => {
+    const sampleValue = records[0]?.[col];
+    return !isNaN(parseFloat(sampleValue)) && isFinite(parseFloat(sampleValue));
+  });
+  
+  // If no explicit content type column, try to infer from other columns
+  let contentTypes = {};
+  
+  if (contentTypeColumn) {
+    // Group by explicit content type column
+    records.forEach(record => {
+      const type = (record[contentTypeColumn] || '').toLowerCase().trim();
+      if (!type) return;
+      
+      // Normalize content type names
+      let normalizedType = '';
+      if (type.includes('reel') || type === 'reel') {
+        normalizedType = 'reel';
+      } else if (type.includes('carousel') || type === 'carousel') {
+        normalizedType = 'carousel';
+      } else if (type.includes('video') || type === 'video') {
+        normalizedType = 'video';
+      } else {
+        normalizedType = type; // Keep original if doesn't match
+      }
+      
+      if (!contentTypes[normalizedType]) {
+        contentTypes[normalizedType] = [];
+      }
+      
+      // Calculate performance score (sum of all numeric metrics)
+      const performanceScore = numericColumns.reduce((sum, col) => {
+        const value = parseFloat(record[col]) || 0;
+        return sum + value;
+      }, 0);
+      
+      contentTypes[normalizedType].push({
+        ...record,
+        performanceScore: parseFloat(performanceScore.toFixed(2))
+      });
+    });
+  } else {
+    // Try to infer from column names or values
+    // Look for columns that might contain content type info
+    const possibleTypeColumns = columns.filter(col => {
+      const lower = col.toLowerCase();
+      return lower.includes('format') || lower.includes('media') || 
+             lower.includes('creative') || lower.includes('post');
+    });
+    
+    // If still no column, create a default grouping
+    if (possibleTypeColumns.length === 0) {
+      // Group all records as 'all' type
+      const performanceScore = numericColumns.reduce((sum, col) => {
+        const value = parseFloat(records[0]?.[col]) || 0;
+        return sum + value;
+      }, 0);
+      
+      contentTypes['all'] = records.map(record => ({
+        ...record,
+        performanceScore: parseFloat(performanceScore.toFixed(2))
+      }));
+    } else {
+      // Use first possible type column
+      const typeCol = possibleTypeColumns[0];
+      records.forEach(record => {
+        const type = (record[typeCol] || 'other').toLowerCase().trim();
+        if (!contentTypes[type]) {
+          contentTypes[type] = [];
+        }
+        
+        const performanceScore = numericColumns.reduce((sum, col) => {
+          const value = parseFloat(record[col]) || 0;
+          return sum + value;
+        }, 0);
+        
+        contentTypes[type].push({
+          ...record,
+          performanceScore: parseFloat(performanceScore.toFixed(2))
+        });
+      });
+    }
+  }
+  
+  // Get top 5 for each content type and normalize to reel, carousel, video
+  const result = {
+    reel: [],
+    carousel: [],
+    video: []
+  };
+  
+  // Process each content type group
+  Object.entries(contentTypes).forEach(([type, items]) => {
+    const normalizedType = type.toLowerCase();
+    
+    // Sort by performance score and take top 5
+    const top5 = items
+      .sort((a, b) => (b.performanceScore || 0) - (a.performanceScore || 0))
+      .slice(0, 5)
+      .map((item, index) => ({
+        rank: index + 1,
+        ...item
+      }));
+    
+    // Map to our standard types
+    if (normalizedType.includes('reel') || normalizedType === 'reel') {
+      result.reel = top5;
+    } else if (normalizedType.includes('carousel') || normalizedType === 'carousel') {
+      result.carousel = top5;
+    } else if (normalizedType.includes('video') || normalizedType === 'video') {
+      result.video = top5;
+    } else {
+      // If type doesn't match, try to distribute across types
+      // or add to all if it's a catch-all type
+      if (normalizedType === 'all' || normalizedType === 'other') {
+        // Distribute evenly or add to video as default
+        if (result.video.length === 0) {
+          result.video = top5;
+        }
+      }
+    }
+  });
+  
+  // If we have records but no content type column, show top 5 overall
+  if (result.reel.length === 0 && result.carousel.length === 0 && result.video.length === 0) {
+    const allRecords = records.map(record => {
+      const performanceScore = numericColumns.reduce((sum, col) => {
+        const value = parseFloat(record[col]) || 0;
+        return sum + value;
+      }, 0);
+      return {
+        ...record,
+        performanceScore: parseFloat(performanceScore.toFixed(2))
+      };
+    });
+    
+    const top5 = allRecords
+      .sort((a, b) => (b.performanceScore || 0) - (a.performanceScore || 0))
+      .slice(0, 5)
+      .map((item, index) => ({
+        rank: index + 1,
+        ...item
+      }));
+    
+    // Default to video if no type detected
+    result.video = top5;
+  }
+  
+  return result;
 }
 
 // Health check endpoint
