@@ -1,0 +1,724 @@
+.app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Navigation Styles */
+.nav {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #646cff;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.nav-logo:hover {
+  color: #535bf2;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-link {
+  color: #888;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+}
+
+.nav-link:hover {
+  color: #646cff;
+  background: rgba(100, 108, 255, 0.1);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem 2rem;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: #646cff;
+}
+
+.subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 2rem;
+}
+
+.upload-form {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.file-input-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+}
+
+.file-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.file-label {
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: #1a1a1a;
+  border: 2px dashed #646cff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100%;
+  text-align: center;
+  color: #888;
+}
+
+.file-label:hover {
+  border-color: #535bf2;
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.submit-button {
+  padding: 0.75rem 2rem;
+  background: #646cff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 200px;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #535bf2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(100, 108, 255, 0.4);
+}
+
+.submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Top K Selector Styles */
+.top-k-selector {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 400px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.top-k-label {
+  color: #888;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  min-width: 150px;
+}
+
+.top-k-number {
+  color: #646cff;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.top-k-slider {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.top-k-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #646cff;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.top-k-slider::-webkit-slider-thumb:hover {
+  background: #535bf2;
+  transform: scale(1.1);
+}
+
+.top-k-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #646cff;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s;
+}
+
+.top-k-slider::-moz-range-thumb:hover {
+  background: #535bf2;
+  transform: scale(1.1);
+}
+
+.top-k-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.top-k-value-display {
+  color: #646cff;
+  font-weight: bold;
+  font-size: 1.2rem;
+  min-width: 30px;
+  text-align: center;
+}
+
+.error-message {
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  color: #ff6b6b;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+.summary-container {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2rem;
+  border-radius: 12px;
+  margin-top: 2rem;
+}
+
+.summary-container h2 {
+  margin-top: 0;
+  color: #646cff;
+  border-bottom: 2px solid #646cff;
+  padding-bottom: 0.5rem;
+}
+
+.summary-section {
+  margin-bottom: 2rem;
+}
+
+.summary-section h3 {
+  color: #888;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.summary-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1rem;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.summary-item .label {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.summary-item .value {
+  color: #646cff;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border-left: 4px solid #646cff;
+}
+
+.metric-card h4 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #fff;
+  text-transform: capitalize;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.metric-label {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.metric-value {
+  color: #646cff;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.top-performers {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.performer-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 4px solid #646cff;
+}
+
+.performer-rank {
+  background: #646cff;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.performer-details {
+  flex: 1;
+}
+
+.performer-name {
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.performer-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.performer-metric {
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.performer-performance {
+  color: #646cff;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.performer-insights {
+  color: #888;
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+
+/* Executive Summary Styles */
+.executive-summary {
+  background: rgba(100, 108, 255, 0.1);
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid #646cff;
+}
+
+.bottom-line {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.bottom-line-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.hero-stats {
+  margin-top: 1.5rem;
+}
+
+.hero-stats h4 {
+  color: #646cff;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.hero-stats-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.hero-stat-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  color: #fff;
+  font-size: 1rem;
+  border-left: 3px solid #646cff;
+}
+
+.overall-assessment {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.overall-assessment p {
+  margin: 0;
+  color: #ccc;
+  line-height: 1.6;
+}
+
+/* Goal vs Actual Styles */
+.section-summary {
+  color: #ccc;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+.goal-comparison-table {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.goal-comparison-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.goal-comparison-table th {
+  background: rgba(100, 108, 255, 0.2);
+  color: #fff;
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.goal-comparison-table td {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ccc;
+}
+
+.goal-comparison-table tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-met {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+}
+
+.status-exceeded {
+  background: rgba(76, 175, 80, 0.3);
+  color: #4caf50;
+}
+
+.status-missed {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+/* Financial Impact Styles */
+.financial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.financial-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-left: 4px solid #646cff;
+}
+
+.financial-item.highlight {
+  background: rgba(100, 108, 255, 0.15);
+  border-left-color: #535bf2;
+}
+
+.financial-label {
+  color: #888;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.financial-value {
+  color: #646cff;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.financial-subtext {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.financial-breakdown {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.financial-breakdown p {
+  margin: 0;
+  color: #ccc;
+  line-height: 1.6;
+}
+
+/* Performers Subsection */
+.performers-subsection {
+  margin-bottom: 2rem;
+}
+
+.performers-subsection h4 {
+  color: #646cff;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+/* Key Learnings Styles */
+.learnings-subsection {
+  margin-bottom: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 8px;
+}
+
+.learnings-subsection h4 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.learnings-success {
+  color: #4caf50;
+}
+
+.learnings-failure {
+  color: #f44336;
+}
+
+.learnings-next {
+  color: #646cff;
+}
+
+.learnings-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.learnings-list li {
+  padding: 0.75rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+  color: #ccc;
+  line-height: 1.6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.learnings-list li:last-child {
+  border-bottom: none;
+}
+
+.learnings-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #646cff;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.recommendations {
+  background: rgba(100, 108, 255, 0.1);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-top: 2rem;
+  border-left: 4px solid #646cff;
+}
+
+.recommendations h4 {
+  color: #646cff;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.recommendations p {
+  margin: 0;
+  color: #ccc;
+  line-height: 1.6;
+}
+
+.basic-stats {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Chart Styles */
+.chart-container {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  border-left: 4px solid #646cff;
+}
+
+.chart-container h4 {
+  color: #646cff;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+@media (prefers-color-scheme: light) {
+  .upload-form,
+  .summary-container,
+  .summary-item,
+  .metric-card,
+  .performer-item {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .file-label {
+    background: #f9f9f9;
+    border-color: #646cff;
+    color: #333;
+  }
+
+  .file-label:hover {
+    background: #f0f0f0;
+    color: #000;
+  }
+
+  .summary-item .value,
+  .metric-value {
+    color: #535bf2;
+  }
+
+  .performer-name {
+    color: #213547;
+  }
+
+  .bottom-line-text,
+  .hero-stat-item,
+  .performer-name {
+    color: #213547;
+  }
+
+  .overall-assessment p,
+  .section-summary,
+  .financial-breakdown p,
+  .learnings-list li,
+  .recommendations p {
+    color: #555;
+  }
+
+  .goal-comparison-table {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .goal-comparison-table th {
+    background: rgba(100, 108, 255, 0.1);
+    color: #213547;
+  }
+
+  .goal-comparison-table td {
+    color: #555;
+  }
+
+  .executive-summary,
+  .learnings-subsection,
+  .recommendations {
+    background: rgba(0, 0, 0, 0.05);
+  }
+}
